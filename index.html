@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>お知らせ | 株式会社テクノロジー</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #f5f5f5;
+    font-family: -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 16px;
+    transition: background 0.05s;
+  }
+
+  .site-container {
+    max-width: 720px;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    padding: 40px 36px;
+    transition: all 0.5s;
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-header {
+    border-bottom: 2px solid #1a73e8;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .site-logo {
+    font-size: 1.3em;
+    font-weight: 700;
+    color: #1a73e8;
+    letter-spacing: 1px;
+  }
+  .site-logo small {
+    font-weight: 400;
+    color: #666;
+    font-size: 0.5em;
+    display: block;
+    letter-spacing: 0;
+  }
+  .site-nav {
+    display: flex;
+    gap: 20px;
+    font-size: 0.8em;
+    color: #555;
+  }
+  .site-nav span { cursor: default; }
+
+  .article h1 {
+    font-size: 1.6em;
+    color: #222;
+    margin-bottom: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .article .meta {
+    color: #888;
+    font-size: 0.75em;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 16px;
+  }
+  .article .meta span { background: #f0f0f0; padding: 2px 12px; border-radius: 20px; }
+  .article p {
+    color: #333;
+    line-height: 1.9;
+    font-size: 0.95em;
+    margin-bottom: 16px;
+  }
+  .article .image-placeholder {
+    background: linear-gradient(135deg, #e8edf3, #d5dce6);
+    border-radius: 8px;
+    height: 180px;
+    margin: 16px 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8899aa;
+    font-size: 0.8em;
+  }
+
+  /* === 点滅オーバーレイ（赤） === */
+  .flash-overlay {
+    position: fixed;
+    inset: 0;
+    background: #cc0000;
+    z-index: 99999;
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+  }
+  .flash-overlay.active {
+    animation: flashBang 0.08s ease-out 3;
+  }
+  @keyframes flashBang {
+    0% { opacity: 0.95; }
+    50% { opacity: 0.3; }
+    100% { opacity: 0; }
+  }
+
+  /* === 白色フラッシュ === */
+  .white-flash {
+    position: fixed;
+    inset: 0;
+    background: #ffffff;
+    z-index: 99998;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .white-flash.active {
+    animation: whiteBang 0.06s ease-out 3;
+  }
+  @keyframes whiteBang {
+    0% { opacity: 0.95; }
+    100% { opacity: 0; }
+  }
+
+  /* === 高速点滅（常時） === */
+  .strobe {
+    position: fixed;
+    inset: 0;
+    background: #cc0000;
+    z-index: 99997;
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+  }
+  .strobe.active {
+    animation: strobeFast 0.15s step-end infinite;
+  }
+  @keyframes strobeFast {
+    0% { opacity: 0.6; }
+    50% { opacity: 0; }
+    100% { opacity: 0.6; }
+  }
+
+  .noise {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99996;
+    background: repeating-linear-gradient(0deg,
+      rgba(0,255,0,0.03) 0px,
+      transparent 1px,
+      rgba(255,0,0,0.02) 2px,
+      transparent 3px,
+      rgba(0,0,255,0.01) 5px,
+      transparent 6px
+    );
+    animation: scanMove 2s linear infinite;
+    display: none;
+  }
+  .noise.active { display: block; }
+  @keyframes scanMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 100%; }
+  }
+
+  /* === ウイルスオーバーレイ === */
+  .virus-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 99995;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .virus-overlay.active {
+    display: flex;
+    animation: overlayFade 0.3s ease-out;
+  }
+  @keyframes overlayFade {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  .virus-window {
+    max-width: 440px;
+    width: 100%;
+    background: #0a0a1a;
+    border-radius: 20px;
+    border: 3px solid #cc0033;
+    box-shadow: 0 0 100px rgba(204,0,51,0.5);
+    padding: 28px 24px 24px;
+    animation: windowPulse 0.4s ease-in-out infinite;
+  }
+  @keyframes windowPulse {
+    0%, 100% { box-shadow: 0 0 60px rgba(204,0,51,0.4); }
+    50% { box-shadow: 0 0 150px rgba(204,0,51,0.9), 0 0 250px rgba(204,0,51,0.3); }
+  }
+
+  .virus-window .icon {
+    text-align: center;
+    font-size: 3.2em;
+    color: #cc0033;
+    font-weight: 100;
+    margin-bottom: 4px;
+    animation: iconBlink 0.3s step-end infinite;
+  }
+  @keyframes iconBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .virus-window .title {
+    color: #ff0033;
+    font-size: 1.5em;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: 2px;
+    animation: titleBlink 0.5s step-end infinite;
+  }
+  @keyframes titleBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .virus-window .title small {
+    display: inline-block;
+    background: #ff0033;
+    color: #fff;
+    font-size: 0.3em;
+    padding: 2px 12px;
+    border-radius: 30px;
+    vertical-align: middle;
+    margin-left: 6px;
+    animation: blinkText 0.3s step-end infinite;
+  }
+  @keyframes blinkText {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .virus-window .sub {
+    color: #aa6666;
+    text-align: center;
+    font-size: 0.75em;
+    margin: 2px 0 14px;
+    letter-spacing: 1px;
+    animation: subBlink 0.7s step-end infinite;
+  }
+  @keyframes subBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .virus-window .status-bar {
+    background: #1a0505;
+    border: 1px solid #cc0033;
+    border-radius: 8px;
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65em;
+    margin-bottom: 14px;
+    animation: statusBlink 0.4s step-end infinite;
+  }
+  @keyframes statusBlink {
+    0%, 100% { border-color: #cc0033; }
+    50% { border-color: #ff0044; }
+  }
+  .virus-window .status-bar .left { color: #ff4444; font-weight: bold; animation: blinkText 0.3s step-end infinite; }
+  .virus-window .status-bar .right { color: #ff6666; animation: blinkText 0.5s step-end infinite; }
+
+  .virus-window .countdown-area {
+    text-align: center;
+    padding: 10px;
+    background: #0a0000;
+    border-radius: 12px;
+    border: 1px solid #331111;
+    margin-bottom: 14px;
+    animation: countdownPulse 0.5s ease-in-out infinite;
+  }
+  @keyframes countdownPulse {
+    0%, 100% { border-color: #331111; }
+    50% { border-color: #cc0033; }
+  }
+  .virus-window .countdown-area .label {
+    color: #886666;
+    font-size: 0.55em;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: blinkText 0.6s step-end infinite;
+  }
+  .virus-window .countdown-area .timer {
+    color: #ff0033;
+    font-size: 2.6em;
+    font-weight: 900;
+    font-family: 'Courier New', monospace;
+    text-shadow: 0 0 40px rgba(255,0,51,0.4);
+    animation: timerPulse 0.5s ease-in-out infinite;
+  }
+  @keyframes timerPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .virus-window .countdown-area .warning-text {
+    color: #ff6666;
+    font-size: 0.65em;
+    animation: blinkText 0.2s step-end infinite;
+  }
+
+  .virus-window .detail {
+    background: #0a0005;
+    border-radius: 10px;
+    padding: 10px 14px;
+    border: 1px solid #2a1111;
+    font-size: 0.7em;
+    line-height: 2.2;
+    margin-bottom: 14px;
+    animation: detailPulse 0.6s ease-in-out infinite;
+  }
+  @keyframes detailPulse {
+    0%, 100% { border-color: #2a1111; }
+    50% { border-color: #cc0033; }
+  }
+  .virus-window .detail .row {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #1a0a0a;
+    padding: 1px 0;
+  }
+  .virus-window .detail .row:last-child { border-bottom: none; }
+  .virus-window .detail .label { color: #775555; animation: blinkText 0.8s step-end infinite; }
+  .virus-window .detail .danger { color: #ff0033; font-weight: 700; animation: dangerBlink 0.25s step-end infinite; }
+  @keyframes dangerBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+  .virus-window .detail .danger::before {
+    content: "● ";
+    animation: dotBlink 0.15s step-end infinite;
+  }
+  @keyframes dotBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .virus-window .progress-area { margin: 8px 0 16px; }
+  .virus-window .progress-area .label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65em;
+    color: #886666;
+    margin-bottom: 3px;
+    animation: blinkText 0.5s step-end infinite;
+  }
+  .virus-window .progress-area .label-row .danger-text {
+    color: #ff4444;
+    font-weight: bold;
+    animation: blinkText 0.2s step-end infinite;
+  }
+  .virus-window .progress-track {
+    width: 100%;
+    height: 22px;
+    background: #0a0000;
+    border-radius: 30px;
+    overflow: hidden;
+    border: 2px solid #331111;
+    animation: trackPulse 0.4s ease-in-out infinite;
+  }
+  @keyframes trackPulse {
+    0%, 100% { border-color: #331111; }
+    50% { border-color: #cc0033; }
+  }
+  .virus-window .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #660011, #cc0033, #ff0044, #cc0033);
+    background-size: 300% 100%;
+    border-radius: 30px;
+    transition: width 0.5s ease;
+    animation: shimmer 0.4s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% 0%; }
+    100% { background-position: 300% 0%; }
+  }
+
+  .virus-window .btn-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .virus-window .btn {
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 2px;
+    touch-action: manipulation;
+  }
+  .virus-window .btn:active { transform: scale(0.95); }
+  .virus-window .btn-danger {
+    background: linear-gradient(135deg, #cc0033, #880022);
+    color: #fff;
+    box-shadow: 0 4px 30px rgba(204,0,51,0.4);
+    font-size: 1.1em;
+    padding: 18px;
+    animation: btnPulse 0.5s ease-in-out infinite;
+  }
+  @keyframes btnPulse {
+    0%, 100% { box-shadow: 0 4px 30px rgba(204,0,51,0.4); }
+    50% { box-shadow: 0 4px 60px rgba(204,0,51,0.8); }
+  }
+  .virus-window .btn-secondary {
+    background: #1a0a0a;
+    color: #664444;
+    border: 1px solid #331111;
+    font-size: 0.75em;
+    padding: 12px;
+  }
+  .virus-window .btn:disabled {
+    opacity: 0.3;
+    transform: scale(1) !important;
+    animation: none !important;
+  }
+
+  .virus-window .footer {
+    text-align: center;
+    font-size: 0.5em;
+    color: #332222;
+    margin-top: 14px;
+    letter-spacing: 1px;
+    animation: blinkText 0.7s step-end infinite;
+  }
+
+  .result-box {
+    display: none;
+    background: #0a1a0a;
+    border: 3px solid #4caf50;
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+    margin-top: 12px;
+    animation: resultPulse 0.5s ease-in-out infinite;
+  }
+  @keyframes resultPulse {
+    0%, 100% { box-shadow: 0 0 30px rgba(76,175,80,0.2); }
+    50% { box-shadow: 0 0 60px rgba(76,175,80,0.5); }
+  }
+  .result-box.show {
+    display: block;
+    animation: resultPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), resultPulse 0.5s ease-in-out infinite 0.6s;
+  }
+  @keyframes resultPop {
+    0% { opacity: 0; transform: scale(0.7); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .result-box .big {
+    font-size: 4em;
+    color: #4caf50;
+    font-weight: 900;
+    animation: blinkText 0.4s step-end infinite;
+  }
+  .result-box h2 {
+    color: #4caf50;
+    margin: 8px 0 4px;
+    font-size: 1.4em;
+    letter-spacing: 2px;
+    animation: blinkText 0.6s step-end infinite;
+  }
+  .result-box p {
+    color: #aaa;
+    font-size: 0.8em;
+    line-height: 1.8;
+  }
+  .result-box .highlight { color: #ff6b6b; font-weight: bold; }
+
+  .vibrate {
+    animation: vibrate 0.06s ease-in-out 8;
+  }
+  @keyframes vibrate {
+    0% { transform: translateX(0) translateY(0); }
+    25% { transform: translateX(-6px) translateY(3px); }
+    75% { transform: translateX(6px) translateY(-3px); }
+    100% { transform: translateX(0) translateY(0); }
+  }
+
+  .no-scroll { overflow: hidden; height: 100vh; }
+</style>
+</head>
+<body>
+
+<!-- 点滅 -->
+<div class="flash-overlay" id="flashOverlay"></div>
+<div class="white-flash" id="whiteFlash"></div>
+<div class="strobe" id="strobe"></div>
+<div class="noise" id="noise"></div>
+
+<!-- サイト -->
+<div class="site-container" id="siteContainer">
+  <div class="site-header">
+    <div class="site-logo">
+      テクノロジー株式会社
+      <small>Technology Inc.</small>
+    </div>
+    <div class="site-nav">
+      <span>ホーム</span>
+      <span>サービス</span>
+      <span>会社情報</span>
+      <span>お問い合わせ</span>
+    </div>
+  </div>
+  <div class="article">
+    <h1>次世代AIプラットフォームの開発について</h1>
+    <div class="meta">
+      <span>2026年8月29日</span>
+      <span>テクノロジー</span>
+      <span>AI</span>
+    </div>
+    <div class="image-placeholder">イメージ画像</div>
+    <p>
+      テクノロジー株式会社は、次世代型AIプラットフォームの開発を発表しました。
+      本プラットフォームは、機械学習と自然言語処理を統合し、企業のデジタルトランスフォーメーションを加速します。
+    </p>
+    <p>
+      既に複数の大手企業との実証実験を開始しており、2027年初頭の正式リリースを予定しております。
+      詳細は追って公式サイトにて公開いたします。
+    </p>
+    <p style="color:#999; font-size:0.8em; margin-top:20px; border-top:1px solid #eee; padding-top:16px;">
+      ※ 本記事はデモンストレーション用のダミーコンテンツです。
+    </p>
+  </div>
+</div>
+
+<!-- ウイルス -->
+<div class="virus-overlay" id="virusOverlay">
+  <div class="virus-window" id="virusWindow">
+    <div class="icon">⚠</div>
+    <div class="title">
+      脅威進行中
+      <small>緊急</small>
+    </div>
+    <div class="sub">システムが乗っ取られています</div>
+
+    <div class="status-bar">
+      <span class="left">システム危険</span>
+      <span class="right" id="statusCount">感染: 3ファイル</span>
+    </div>
+
+    <div class="countdown-area">
+      <div class="label">システムロックまで</div>
+      <div class="timer" id="countdownTimer">00:15</div>
+      <div class="warning-text">即時対応が必要です</div>
+    </div>
+
+    <div class="detail" id="detailBox">
+      <div class="row">
+        <span class="label">検出された脅威:</span>
+        <span class="danger">ランサムウェア.Agent</span>
+      </div>
+      <div class="row">
+        <span class="label">感染ファイル:</span>
+        <span class="danger" id="infectedFile">/system/core/libc.so</span>
+      </div>
+      <div class="row">
+        <span class="label">暗号化:</span>
+        <span class="danger" id="encryptStatus">進行中 34%</span>
+      </div>
+      <div class="row">
+        <span class="label">状態:</span>
+        <span class="danger">致命的</span>
+      </div>
+    </div>
+
+    <div class="progress-area">
+      <div class="label-row">
+        <span>脅威の進行</span>
+        <span class="danger-text" id="progressText">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%;"></div>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-danger" id="resolveBtn">緊急駆除を実行</button>
+      <button class="btn btn-secondary" id="fakeBtn">後で実行する</button>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <div class="big">!</div>
+      <h2>ドッキリ成功</h2>
+      <p>
+        あなたは<span class="highlight">ウイルス感染を装ったデモ</span>に<br>
+        引っかかりました。
+      </p>
+      <p style="font-size:0.65em; color:#555; margin-top:10px;">
+        実際のウイルスは一切存在しません
+      </p>
+    </div>
+
+    <div class="footer">
+      デモンストレーション · 実際の脅威はありません
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const flash = document.getElementById('flashOverlay');
+    const whiteFlash = document.getElementById('whiteFlash');
+    const strobe = document.getElementById('strobe');
+    const noise = document.getElementById('noise');
+    const siteContainer = document.getElementById('siteContainer');
+    const virusOverlay = document.getElementById('virusOverlay');
+    const virusWindow = document.getElementById('virusWindow');
+    const fill = document.getElementById('progressFill');
+    const text = document.getElementById('progressText');
+    const resolveBtn = document.getElementById('resolveBtn');
+    const fakeBtn = document.getElementById('fakeBtn');
+    const resultBox = document.getElementById('resultBox');
+    const detailBox = document.getElementById('detailBox');
+    const countdownTimer = document.getElementById('countdownTimer');
+    const statusCount = document.getElementById('statusCount');
+    const infectedFile = document.getElementById('infectedFile');
+    const encryptStatus = document.getElementById('encryptStatus');
+
+    let progress = 0;
+    let countdown = 15;
+    let isResolved = false;
+    let isCountdownActive = true;
+    let isVirusActive = false;
+    let progressInterval = null;
+    let countdownInterval = null;
+    let strobeInterval = null;
+    let flashInterval = null;
+
+    // === 点滅 ===
+    function triggerFlash() {
+      flash.classList.remove('active');
+      void flash.offsetWidth;
+      flash.classList.add('active');
+      setTimeout(() => flash.classList.remove('active'), 300);
+    }
+
+    function triggerWhiteFlash() {
+      whiteFlash.classList.remove('active');
+      void whiteFlash.offsetWidth;
+      whiteFlash.classList.add('active');
+      setTimeout(() => whiteFlash.classList.remove('active'), 200);
+    }
+
+    // === 高速ストロボ開始 ===
+    function startStrobe() {
+      strobe.classList.add('active');
+    }
+
+    function stopStrobe() {
+      strobe.classList.remove('active');
+    }
+
+    // === 連続フラッシュ ===
+    function startContinuousFlash() {
+      if (flashInterval) clearInterval(flashInterval);
+      flashInterval = setInterval(() => {
+        if (isResolved) {
+          clearInterval(flashInterval);
+          return;
+        }
+        triggerFlash();
+        // ランダムでホワイトフラッシュも
+        if (Math.random() > 0.5) {
+          setTimeout(() => triggerWhiteFlash(), 50);
+        }
+        if (Math.random() > 0.7) {
+          setTimeout(() => triggerVibrate('normal'), 30);
+        }
+      }, 400);
+    }
+
+    function stopContinuousFlash() {
+      if (flashInterval) clearInterval(flashInterval);
+      flashInterval = null;
+    }
+
+    function triggerVibrate(intensity) {
+      intensity = intensity || 'normal';
+      if (navigator.vibrate) {
+        if (intensity === 'hard') {
+          navigator.vibrate([150, 60, 150, 60, 200]);
+        } else {
+          navigator.vibrate([60, 30, 60, 30, 80]);
+        }
+      }
+      virusWindow.classList.remove('vibrate');
+      void virusWindow.offsetWidth;
+      virusWindow.classList.add('vibrate');
+      setTimeout(() => virusWindow.classList.remove('vibrate'), 500);
+    }
+
+    function threatAlert(intensity) {
+      triggerFlash();
+      triggerVibrate(intensity || 'normal');
+      document.body.style.transition = 'background 0.03s';
+      document.body.style.background = '#220000';
+      setTimeout(() => { document.body.style.background = '#0a0a0a'; }, 150);
+    }
+
+    // === ウイルス表示 ===
+    function showVirus() {
+      if (isVirusActive) return;
+      isVirusActive = true;
+
+      siteContainer.style.transition = 'opacity 0.5s';
+      siteContainer.style.opacity = '0.3';
+      siteContainer.style.filter = 'blur(4px)';
+
+      virusOverlay.classList.add('active');
+      document.body.classList.add('no-scroll');
+      noise.classList.add('active');
+
+      // 高速ストロボ開始
+      startStrobe();
+
+      // 連続フラッシュ開始
+      setTimeout(() => startContinuousFlash(), 200);
+
+      // 初動
+      setTimeout(() => {
+        threatAlert('hard');
+        setTimeout(() => triggerWhiteFlash(), 100);
+        setTimeout(() => threatAlert('normal'), 300);
+        setTimeout(() => triggerWhiteFlash(), 500);
+        setTimeout(() => threatAlert('hard'), 700);
+      }, 300);
+
+      setTimeout(() => {
+        startCountdown();
+        startProgress();
+      }, 800);
+    }
+
+    // === カウントダウン ===
+    function startCountdown() {
+      countdown = 15;
+      countdownTimer.textContent = '00:' + String(countdown).padStart(2, '0');
+      isCountdownActive = true;
+
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => {
+        if (isResolved || !isCountdownActive) return;
+        countdown--;
+
+        // 毎秒フラッシュ
+        triggerFlash();
+        if (countdown % 2 === 0) triggerWhiteFlash();
+
+        if (countdown < 0) {
+          clearInterval(countdownInterval);
+          countdownTimer.textContent = '00:00';
+          triggerWhiteFlash();
+          setTimeout(() => triggerFlash(), 50);
+          setTimeout(() => triggerVibrate('hard'), 100);
+          setTimeout(() => {
+            if (!isResolved) showResult('時間切れ');
+          }, 500);
+          return;
+        }
+        countdownTimer.textContent = '00:' + String(countdown).padStart(2, '0');
+
+        // 残り5秒で激化
+        if (countdown <= 5) {
+          triggerFlash();
+          setTimeout(() => triggerWhiteFlash(), 80);
+          setTimeout(() => triggerFlash(), 160);
+          if (countdown % 2 === 0) triggerVibrate('hard');
+        }
+        if (countdown <= 3) {
+          // さらに激化
+          setTimeout(() => triggerFlash(), 40);
+          setTimeout(() => triggerWhiteFlash(), 120);
+        }
+      }, 1000);
+    }
+
+    // === プログレス ===
+    const threats = [
+      '/system/bin/svchost', '/data/local/tmp/.cache', '/system/lib/libc.so',
+      '/vendor/bin/init', '/system/app/SystemUI.apk', '/data/system/accounts.db',
+      '/system/framework/core-oj.jar', '/system/priv-app/Settings/Settings.apk'
+    ];
+    const statuses = [
+      '感染: 1ファイル', '感染: 2ファイル', '感染: 3ファイル', '感染: 4ファイル',
+      '感染: 5ファイル', '感染: 6ファイル', '感染: 7ファイル'
+    ];
+
+    function updateThreatInfo() {
+      const idx = Math.floor(Math.random() * threats.length);
+      infectedFile.textContent = threats[idx];
+      const statusIdx = Math.min(Math.floor(progress / 15), statuses.length - 1);
+      statusCount.textContent = statuses[statusIdx] || '感染: 3ファイル';
+      encryptStatus.textContent = '進行中 ' + Math.min(Math.floor(progress * 0.9 + 5), 95) + '%';
+    }
+
+    function startProgress() {
+      if (progressInterval) clearInterval(progressInterval);
+      progress = 0;
+      fill.style.width = '0%';
+      text.textContent = '0%';
+
+      progressInterval = setInterval(() => {
+        if (isResolved) {
+          clearInterval(progressInterval);
+          return;
+        }
+        const step = Math.floor(Math.random() * 4) + 1;
+        progress = Math.min(progress + step, 100);
+        fill.style.width = progress + '%';
+        text.textContent = progress + '%';
+        updateThreatInfo();
+
+        // プログレス毎に点滅（頻繁）
+        triggerFlash();
+        if (progress % 10 < 3) triggerWhiteFlash();
+        if (progress % 15 < 3) triggerVibrate('normal');
+
+        // 25% 大アラート
+        if (progress >= 25 && progress < 28) {
+          threatAlert('hard');
+          setTimeout(() => triggerWhiteFlash(), 100);
+          setTimeout(() => threatAlert('normal'), 300);
+        }
+        // 50% 大アラート
+        if (progress >= 50 && progress < 53) {
+          threatAlert('hard');
+          setTimeout(() => triggerWhiteFlash(), 80);
+          setTimeout(() => threatAlert('hard'), 200);
+          setTimeout(() => triggerWhiteFlash(), 350);
+        }
+        // 75% 大アラート
+        if (progress >= 75 && progress < 78) {
+          threatAlert('hard');
+          setTimeout(() => threatAlert('hard'), 150);
+          setTimeout(() => triggerWhiteFlash(), 50);
+          setTimeout(() => triggerFlash(), 100);
+          setTimeout(() => triggerWhiteFlash(), 200);
+        }
+        // 90% 以上で常時点滅
+        if (progress >= 90) {
+          triggerFlash();
+          setTimeout(() => triggerWhiteFlash(), 50);
+          setTimeout(() => triggerFlash(), 100);
+          setTimeout(() => triggerVibrate('normal'), 30);
+          if (progress % 2 === 0) setTimeout(() => triggerWhiteFlash(), 150);
+        }
+
+        if (progress >= 100) {
+          clearInterval(progressInterval);
+          progressInterval = null;
+          setTimeout(() => {
+            if (!isResolved) {
+              triggerWhiteFlash();
+              setTimeout(() => threatAlert('hard'), 100);
+              setTimeout(() => triggerWhiteFlash(), 300);
+              setTimeout(() => showResult('システム乗っ取り完了'), 500);
+            }
+          }, 500);
+        }
+      }, 500 + Math.random() * 600);
+    }
+
+    // === 結果 ===
+    function showResult(reason) {
+      if (isResolved) return;
+      isResolved = true;
+      isCountdownActive = false;
+      if (countdownInterval) clearInterval(countdownInterval);
+      if (progressInterval) clearInterval(progressInterval);
+      stopContinuousFlash();
+      stopStrobe();
+
+      resultBox.classList.add('show');
+      resolveBtn.disabled = true;
+      resolveBtn.style.opacity = '0.3';
+      fakeBtn.disabled = true;
+      fakeBtn.style.opacity = '0.3';
+
+      detailBox.innerHTML = `
+        <div style="color:#ff6b6b; font-weight:bold; font-size:1.1em; text-align:center; animation:blinkText 0.3s step-end infinite;">
+          ${reason || 'システム警報'}
+        </div>
+        <div style="color:#888; font-size:0.8em; text-align:center; margin-top:4px;">
+          あなたはデモに引っかかりました。
+        </div>
+      `;
+
+      countdownTimer.textContent = '!!';
+      document.querySelector('.countdown-area .warning-text').textContent = 'システム停止';
+
+      // フィナーレ連続フラッシュ
+      for (let i = 0; i < 8; i++) {
+        setTimeout(() => triggerFlash(), i * 120);
+        setTimeout(() => triggerWhiteFlash(), i * 120 + 50);
+        setTimeout(() => triggerVibrate('hard'), i * 120 + 20);
+      }
+
+      setTimeout(() => {
+        alert('ドッキリ成功！\n\nあなたはウイルス感染を装ったデモに\n引っかかりました。\n\n実際のウイルスは一切存在しません。');
+      }, 900);
+    }
+
+    // === 駆除ボタン ===
+    resolveBtn.addEventListener('click', function() {
+      if (isResolved) return;
+      if (this.disabled) return;
+
+      this.disabled = true;
+      this.textContent = '駆除中...';
+
+      // 駆除中も連続フラッシュ
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => triggerFlash(), i * 100);
+        setTimeout(() => triggerWhiteFlash(), i * 100 + 40);
+      }
+
+      threatAlert('hard');
+      setTimeout(() => triggerWhiteFlash(), 100);
+      setTimeout(() => threatAlert('hard'), 250);
+
+      fill.style.width = '100%';
+      text.textContent = '100%';
+
+      isCountdownActive = false;
+      if (countdownInterval) clearInterval(countdownInterval);
+      if (progressInterval) clearInterval(progressInterval);
+
+      setTimeout(() => {
+        detailBox.innerHTML = `
+          <div style="color:#4caf50; font-weight:bold; font-size:1.2em; text-align:center; animation:blinkText 0.5s step-end infinite;">
+            脅威を駆除しました
+          </div>
+          <div style="color:#888; font-size:0.8em; text-align:center; margin-top:4px;">
+            システムは安全です
+          </div>
+        `;
+        countdownTimer.textContent = 'OK';
+        document.querySelector('.countdown-area .warning-text').textContent = '駆除完了';
+        statusCount.textContent = '安全';
+
+        this.textContent = '駆除完了';
+        this.style.opacity = '0.5';
+        fakeBtn.disabled = true;
+        fakeBtn.style.opacity = '0.3';
+
+        // 駆除完了後も少しフラッシュ
+        setTimeout(() => triggerFlash(), 100);
+        setTimeout(() => triggerWhiteFlash(), 200);
+        setTimeout(() => triggerFlash(), 300);
+
+        setTimeout(() => showResult('駆除完了で発覚'), 500);
+      }, 700);
+    });
+
+    // === 後で実行 ===
+    fakeBtn.addEventListener('click', function() {
+      if (isResolved) return;
+      if (this.disabled) return;
+
+      // 連続フラッシュで警告
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => triggerFlash(), i * 80);
+        setTimeout(() => triggerWhiteFlash(), i * 80 + 30);
+      }
+      threatAlert('hard');
+      alert('警告: 延期するとタイマーが加速します。');
+      countdown = Math.max(0, countdown - 5);
+      countdownTimer.textContent = '00:' + String(countdown).padStart(2, '0');
+      if (countdown <= 0) {
+        clearInterval(countdownInterval);
+        setTimeout(() => {
+          if (!isResolved) showResult('時間切れ');
+        }, 300);
+      }
+    });
+
+    // === 発動 ===
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        showVirus();
+      }, 2500);
+    });
+
+  })();
+</script>
+</body>
+</html>
