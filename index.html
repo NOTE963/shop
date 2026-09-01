@@ -129,7 +129,8 @@
     z-index:999;
     font-family:"Meiryo", sans-serif;
   }
-  #warn.flash { background:#c00000; }
+  #warn.flash-red { background:#c00000; }
+  #warn.flash-blue { background:#0033cc; }
 
   .siren {
     width:70px; height:70px;
@@ -344,16 +345,22 @@ function beep(freq, dur, type='square', vol=0.05) {
 
 let alarmInterval;
 function startAlarm() {
-  let high = true;
+  let phase = 0; // 0:赤高音 1:消灯 2:青低音 3:消灯
   alarmInterval = setInterval(() => {
-    beep(high ? 880 : 440, 0.18, 'square', 0.04);
-    warnScreen.classList.toggle('flash');
-    high = !high;
-  }, 220);
+    warnScreen.classList.remove('flash-red', 'flash-blue');
+    if (phase === 0) {
+      warnScreen.classList.add('flash-red');
+      beep(880, 0.18, 'square', 0.04);
+    } else if (phase === 2) {
+      warnScreen.classList.add('flash-blue');
+      beep(330, 0.18, 'square', 0.04);
+    }
+    phase = (phase + 1) % 4;
+  }, 180);
 }
 function stopAlarm() {
   clearInterval(alarmInterval);
-  warnScreen.classList.remove('flash');
+  warnScreen.classList.remove('flash-red', 'flash-blue');
 }
 
 function triggerInfection() {
@@ -384,7 +391,7 @@ function triggerInfection() {
 
   let p = 0;
   const barTimer = setInterval(() => {
-    p += Math.random() * 6 + 2;
+    p += Math.random() * 1.8 + 0.6;
     if (p >= 100) {
       p = 100;
       clearInterval(barTimer);
